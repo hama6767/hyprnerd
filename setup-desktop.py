@@ -27,7 +27,7 @@ ttf-jetbrains-mono-nerd xsettingsd imagemagick parallel ffmpeg curl git python
 base-devel unzip fzf openssl fcitx5 fcitx5-mozc fcitx5-gtk fcitx5-qt rust meson ninja
 gtk3 gtk-layer-shell scdoc python-gobject python-pillow python-requests libnotify
 btop thunar dolphin tumbler gvfs zsh gsettings-desktop-schemas dconf nwg-displays nwg-look
-qt5-graphicaleffects qt5-quickcontrols2 github-cli cmake clang cli11 cpptrace qt6-shadertools spirv-tools'''.split()
+qt5-graphicaleffects qt5-quickcontrols2 github-cli cmake clang cli11 cpptrace qt6-shadertools spirv-tools vulkan-headers'''.split()
 
 
 def run(command, **kwargs):
