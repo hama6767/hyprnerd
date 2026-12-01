@@ -50,12 +50,17 @@ def action(name, value=""):
             else f"HYPRNERD_DESKTOP.move({target},true)"
         )
     elif name in ("next", "previous", "new", "mode"):
+        output = ""
+        if value and name != "mode":
+            if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", value):
+                raise ValueError("Invalid output")
+            output = json.dumps(value)
         code = (
             "HYPRNERD_DESKTOP."
             + {
-                "next": "step(1)",
-                "previous": "step(-1)",
-                "new": "new_workspace()",
+                "next": "step(1" + ("," + output if output else "") + ")",
+                "previous": "step(-1" + ("," + output if output else "") + ")",
+                "new": "new_workspace(" + output + ")",
                 "mode": "toggle_mode()",
             }[name]
         )

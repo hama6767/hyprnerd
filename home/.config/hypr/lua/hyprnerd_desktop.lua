@@ -81,7 +81,11 @@ return function(api, paths)
     M.busy=false; M.publish()
     if not ok then error(err) end
   end
-  function M.step(delta) M.switch(math.max(1,M.current()+delta)) end
+  function M.step(delta,output)
+    local id=M.current()
+    if output then for _,mon in ipairs(monitors()) do if mon.name==output then id=number(mon.active_workspace) or id end end end
+    M.switch(math.max(1,id+delta),output)
+  end
   function M.set_scope(value)
     if value~="all" and value~="monitor" then return end
     current=number(api.get_active_workspace()) or current
@@ -94,9 +98,9 @@ return function(api, paths)
     layout=value;write(paths.state_dir.."/layout-mode",layout)
     M.publish()
   end
-  function M.new_workspace()
+  function M.new_workspace(output)
     local used={};for _,id in ipairs(M.groups()) do used[id]=true end
-    local id=1;while used[id] do id=id+1 end;M.switch(id)
+    local id=1;while used[id] do id=id+1 end;M.switch(id,output)
   end
   function M.move(id,follow)
     local win=api.get_active_window(); if not win or not win.monitor then return end

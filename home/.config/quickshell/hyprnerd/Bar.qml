@@ -65,10 +65,10 @@ PanelWindow {
                         textColor: selected ? ShellState.background : modelData.apps.length ? ShellState.foreground : ShellState.muted
                         hint: "ワークスペース " + modelData.id
                         onClicked: mouse => ShellState.action(mouse.button === Qt.RightButton ? "move" : "desktop", mouse.button === Qt.RightButton ? modelData.id : {group: modelData.id, output: bar.screen.name})
-                        onScrolled: delta => ShellState.action(delta > 0 ? "previous" : "next")
+                        onScrolled: delta => ShellState.action(delta > 0 ? "previous" : "next", bar.screen.name)
                     }
                 }
-                Pill { text: "＋"; hint: "新しいワークスペース"; onClicked: ShellState.action("new") }
+                Pill { text: "＋"; hint: "新しいワークスペース"; onClicked: ShellState.action("new", bar.screen.name) }
                 Pill { text: "󰍉"; hint: "全ワークスペースとアプリ一覧"; onClicked: bar.openPanel("workspaces") }
             }
             RowLayout {
@@ -77,7 +77,7 @@ PanelWindow {
                 Text { visible: !ShellState.online && !ShellState.testMode; text: "再接続中"; color: ShellState.danger; font.pixelSize: 10 }
                 Pill { visible: ShellState.settings.bar.weather && !bar.compact; text: (ShellState.weather.icon || "󰖐") + " " + (ShellState.weather.temperature === undefined ? "--" : ShellState.weather.temperature) + "°"; onClicked: bar.openPanel("weather") }
                 Pill { visible: ShellState.presentation; text: "󰐹"; selected: true; onClicked: ShellState.action("presentation") }
-                Pill { text: ShellState.desktop.mode === "floating" ? (bar.compact ? "󱒄" : "󱒄 Window") : (bar.compact ? "󰙀" : "󰙀 Tile"); hint: "タイル／自由配置を切替"; onClicked: ShellState.action("mode") }
+                Pill { text: ShellState.desktop.mode === "floating" ? (bar.compact ? "󱒄" : "󱒄 Window") : ShellState.desktop.layout === "scrolling" ? (bar.compact ? "↔" : "↔ Scroll") : (bar.compact ? "󰙀" : "󰙀 Tile"); hint: "タイル／自由配置を切替"; onClicked: ShellState.action("mode") }
                 Pill { visible: ShellState.settings.bar.network; text: ShellState.system.network.connected ? ShellState.system.network.wireless ? "󰖩" : "󰈀" : "󰖪"; hint: ShellState.system.network.name; onClicked: bar.openPanel("connections") }
                 Pill {
                     visible: ShellState.settings.bar.audio

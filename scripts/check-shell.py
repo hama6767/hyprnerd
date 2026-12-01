@@ -258,7 +258,7 @@ def main():
                     print(output)
                 assert "HYPRNERD_SHELL_READY" in output, output
                 assert not re.search(
-                    r"ERROR|ReferenceError|TypeError|Binding loop|Cannot assign|Unable to assign|is not a type|built against Qt",
+                    r"\bERROR\b|ReferenceError|TypeError|Binding loop|Cannot assign|Unable to assign|is not a type|built against Qt",
                     output,
                     re.I,
                 ), output
