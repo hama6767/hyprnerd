@@ -67,7 +67,7 @@ jobs:
         if: always()
         env:
           STEPS_JSON: ${{ toJSON(steps) }}
-          CHECKS_JSON: '{"install": "Nvim・LazyVim・lazygit・lazydocker・spf・Atuin・日本語入力", "exercise": "実際に導入したコマンドとNvimの起動", "repeat": "二回目の導入と設定保持"}'
+          CHECKS_JSON: '{"install": "Nvim・LazyVim・lazygit・LazyDon・spf・Atuin・日本語入力", "exercise": "実際に導入したコマンドとNvimの起動", "repeat": "二回目の導入と設定保持"}'
         run: python3 scripts/ci-summary.py
   arch:
     name: 基本道具の導入 / Arch rolling
