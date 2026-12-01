@@ -44,8 +44,8 @@ def live():
  for monitor,info in layers.items():
   for level,items in info['levels'].items():
    for item in items:
-    if item['namespace'] in ['topbar','bottombar']:bars.append({'monitor':monitor,'name':item['namespace'],'height':item['h']})
- assert bars and all(x['name']=='topbar' and x['height']==30 for x in bars),bars
+    if item['namespace'] in ['hyprnerd-bar','topbar','bottombar']:bars.append({'monitor':monitor,'name':item['namespace'],'height':item['h']})
+ assert bars and all(x['name']=='hyprnerd-bar' and x['height']==38 for x in bars),bars
  opacity={}
  for c in json.loads(call('hyprctl','-j','clients')):
   if c['class'] not in ['firefox_firefox','kitty']:continue

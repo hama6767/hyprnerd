@@ -8,6 +8,14 @@
 # Dedicated startup helper for Waybar.
 # Handles both systemd user service setups and direct Waybar launch.
 
+# Compatibility for existing refresh/theme scripts and session startup markers.
+# Quickshell's owner validates the replacement before stopping the old bar.
+if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/hyprnerd/shell.qml" ] && command -v qs >/dev/null 2>&1; then
+    if "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/ShellStartup.sh" "$@"; then exit 0; fi
+    # Retain a working fallback if a future Quickshell/Qt update cannot load QML.
+    command -v waybar >/dev/null 2>&1 || exit 1
+fi
+
 runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export XDG_RUNTIME_DIR="$runtime_dir"
 SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"

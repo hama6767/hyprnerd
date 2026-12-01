@@ -691,6 +691,13 @@ dp_waybar_service_enabled() {
 }
 
 dp_waybar_apply() {
+  # Quickshell follows output hotplug and reads the saved layout restrictions.
+  # Do not recreate the old renderer or restart the shell on monitor events.
+  if [[ -f $config_home/quickshell/hyprnerd/shell.qml && -x $config_home/hypr/scripts/ShellStartup.sh ]]; then
+    [[ $DRY_RUN -eq 1 ]] && { say_plan "refresh Quickshell bar outputs"; return 0; }
+    "$config_home/hypr/scripts/ShellStartup.sh" 9>&-
+    return
+  fi
   local layout=$1 cfg running
   if [[ $DRY_RUN -eq 1 ]]; then
     cfg="$(dp_waybar_generate "$layout")"

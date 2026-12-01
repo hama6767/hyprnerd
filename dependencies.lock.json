@@ -44,7 +44,8 @@
     "waybar": "0.16.0",
     "rofi": "1.7.5",
     "wallust": "3.5.2",
-    "awww": "0.12.1"
+    "awww": "0.12.1",
+    "quickshell": "0.3.2"
   },
   "dock": {
     "project": "https://github.com/nwg-piotr/nwg-dock-hyprland",
@@ -133,5 +134,19 @@
   "lazyvim": {
     "starter_revision": "803bc181d7c0d6d5eeba9274d9be49b287294d99",
     "lazy_revision": "85c7ff3711b730b4030d03144f6db6375044ae82"
+  },
+  "desktop_sources": {
+    "wallust": {
+      "version": "3.5.2",
+      "url": "https://codeberg.org/explosion-mental/wallust/archive/3.5.2.tar.gz",
+      "sha256": "8609d27162975777797f2f625d884a6475c766ed943393219d585577ac8bfcfe",
+      "directory": "wallust"
+    },
+    "wlogout": {
+      "version": "1.2.2",
+      "url": "https://codeload.github.com/ArtsyMacaw/wlogout/tar.gz/refs/tags/1.2.2",
+      "sha256": "4c9204bfa19c73f51176c94c67711f54f3e393301c0809c61ae379054060fa46",
+      "directory": "wlogout-1.2.2"
+    }
   }
 }

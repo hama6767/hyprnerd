@@ -1,0 +1,7 @@
+singleton ShellState 1.0 ShellState.qml
+Bar 1.0 Bar.qml
+Pill 1.0 Pill.qml
+CalendarPane 1.0 CalendarPane.qml
+Dashboard 1.0 Dashboard.qml
+ControlSlider 1.0 ControlSlider.qml
+HoverHint 1.0 HoverHint.qml

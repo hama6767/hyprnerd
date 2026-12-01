@@ -54,3 +54,5 @@ apply_layer_rule({ name = "ubuntu-swaync-control-blur", match = { namespace = "s
 apply_layer_rule({ name = "ubuntu-wlogout-blur", match = { namespace = "wlogout" }, blur = true, ignore_alpha = 0 })
 
 apply_layer_rule({ name = "hyprnerd-dock", match = { namespace = "nwg-dock" }, blur = true, ignore_alpha = 0 })
+apply_layer_rule({ name = "hyprnerd-bar-blur", match = { namespace = "hyprnerd-bar" }, blur = true, ignore_alpha = 0 })
+apply_layer_rule({ name = "hyprnerd-panel-blur", match = { namespace = "hyprnerd-panel" }, blur = true, ignore_alpha = 0 })

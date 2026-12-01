@@ -591,9 +591,9 @@ bind("SUPER ALT", "mouse_up", function()
     hl.config({ cursor = { zoom_factor = new_factor } })
   end
 end, { description = "zoom out" })
-bind("SUPER CTRL ALT", "B", exec_cmd("pkill -SIGUSR1 waybar"), { description = "toggle waybar on/off" })
-bind("SUPER CTRL", "B", exec_cmd("$HOME/.config/hypr/scripts/WaybarStyles.sh"), { description = "waybar styles menu" })
-bind("SUPER ALT", "B", exec_cmd("$HOME/.config/hypr/scripts/WaybarLayout.sh"), { description = "waybar layout menu" })
+bind("SUPER CTRL ALT", "B", exec_cmd("$HOME/.config/hypr/scripts/ShellStartup.sh --toggle"), { description = "toggle desktop bar" })
+bind("SUPER CTRL", "B", exec_cmd("qs ipc -p $HOME/.config/quickshell/hyprnerd call shell panel dashboard"), { description = "desktop quick controls" })
+bind("SUPER ALT", "B", exec_cmd("qs ipc -p $HOME/.config/quickshell/hyprnerd call shell panel workspaces"), { description = "workspace and app list" })
 bind(
   "SUPER",
   "N",

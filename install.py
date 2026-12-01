@@ -72,7 +72,7 @@ def main(argv=None):
         else:restore(backup,reload=not a.no_reload)
         raise SystemExit()
     if not (a.apply or a.check):p.error('Choose --check or --apply (or --restore BACKUP)')
-    required=['hyprctl','Hyprland','kitty','waybar','rofi','swaync','jq','gsettings','fc-cache','awww','awww-daemon','nwg-dock-hyprland']
+    required=['hyprctl','Hyprland','kitty','qs','rofi','swaync','jq','gsettings','fc-cache','awww','awww-daemon','nwg-dock-hyprland']
     missing=[c for c in required if not shutil.which(c)]
     if missing:raise SystemExit('Missing prerequisites: '+', '.join(missing))
     v=run(['Hyprland','--version']).stdout

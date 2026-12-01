@@ -26,16 +26,11 @@
     "bars": [
       {
         "monitor": "HDMI-A-1",
-        "name": "topbar",
-        "height": 30
+        "name": "hyprnerd-bar",
+        "height": 38
       }
     ],
     "window_rules": {
-      "firefox_firefox": {
-        "opacity": "0.9",
-        "opacity_inactive": "0.7",
-        "opacity_override": "false"
-      },
       "kitty": {
         "opacity": "0.8",
         "opacity_inactive": "0.7",
@@ -43,7 +38,7 @@
       }
     }
   },
-  "idempotency": "install.py --profile ubuntu-desktop --check: 0 changed paths; GTK settings unchanged",
+  "idempotency": "Per-user installer and login configuration check/apply/restore regressions passed in isolated homes; live rollout changed only listed shell files with backup.",
   "backup": "Restore plan validated; copy/restore simulation preserved files and symlinks",
   "qt5_probe": {
     "style": "kvantum",
@@ -51,7 +46,7 @@
     "plugin": "Ubuntu qt5-style-kvantum 1.0.10 / qt5ct 1.5"
   },
   "qt6_probe": "Qt6 loaded user-local libkvantum.so and system qt6ct platform theme",
-  "visual": "Reference wallpaper and palette, translucent rounded windows, 30px top bar and bottom edge auto-hidden Dock",
+  "visual": "Reference palette and fonts, translucent rounded windows, 38px Quickshell bar, black/cyan panels and bottom edge auto-hidden Dock",
   "not_exercised": [
     "Logging out or rebooting the Ubuntu host",
     "Locking or suspending the live session",
@@ -174,5 +169,17 @@
     "fix": "Watcher uses reapply; named reapply preserves the layout name and passes no-persist. Atomic writes retain the existing file when content is identical.",
     "regression_test": "Real controller and watcher scripts with a fake compositor: identical explicit apply preserves inode/mtime; named reapply after a changed store also preserves config inode/mtime and layout identity.",
     "live_verification": "Arch: exactly one configreloaded event after an explicit reload during a 25-second observation, unchanged monitors.lua inode/mtime, unchanged three-output geometry, no config errors. Real user Super+Left events moved from DP-3 through eDP-1 to DP-2 without an unsolicited focus event."
+  },
+  "quickshell_2026_12_01": {
+    "version": "0.3.2",
+    "live_hosts": [
+      "Ubuntu 24.04 / Hyprland 0.57.2",
+      "Arch / Hyprland 0.57.2"
+    ],
+    "battery": "Arch CMB1 detected, 92% charging observed, brightness slider present",
+    "headless": "Sway/pixman at 1280x800: four panels, visibility, monitor add/remove passed",
+    "tooltips": "900 ms delay, below button, empty input region, no focus grab",
+    "login": "SDDM theme preserved; black background installed on both hosts; Arch greeter rendered in isolated test session",
+    "tests": "37 Python tests plus Lua workspace/browser guard and Bash syntax checks passed"
   }
 }

@@ -71,9 +71,40 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           python3 scripts/ci.py
+  desktop:
+    name: Install desktop + Quickshell / Arch rolling
+    runs-on: ubuntu-26.04
+    container: archlinux:base-devel
+    timeout-minutes: 35
+    steps:
+      - name: Prepare Arch container
+        run: pacman -Syu --noconfirm --needed python git ca-certificates sudo
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install desktop packages from official repositories
+        run: |
+          python3 setup-desktop.py --print-packages | xargs pacman -S --noconfirm --needed sway dbus lua
+          useradd --create-home --shell /bin/bash desktop-test
+          echo 'desktop-test ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/desktop-test
+          chmod 440 /etc/sudoers.d/desktop-test
+          cp -a "$GITHUB_WORKSPACE" /tmp/hyprnerd-desktop-test
+          chown -R desktop-test:desktop-test /tmp/hyprnerd-desktop-test
+          install -d -o desktop-test -g desktop-test -m 700 /tmp/hyprnerd-ci-runtime
+      - name: Build verified extras and install a complete desktop as an ordinary user
+        run: |
+          runuser -u desktop-test -- env HOME=/home/desktop-test XDG_RUNTIME_DIR=/tmp/hyprnerd-ci-runtime \
+            dbus-run-session -- python3 /tmp/hyprnerd-desktop-test/setup-desktop.py --apply --skip-packages
+      - name: Exercise QML on isolated headless Wayland and validate installed configuration
+        run: |
+          runuser -u desktop-test -- env HOME=/home/desktop-test XDG_RUNTIME_DIR=/tmp/hyprnerd-ci-runtime \
+            dbus-run-session -- python3 /tmp/hyprnerd-desktop-test/scripts/check-shell.py
+          runuser -u desktop-test -- env HOME=/home/desktop-test XDG_RUNTIME_DIR=/tmp/hyprnerd-ci-runtime \
+            Hyprland --verify-config -c /home/desktop-test/.config/hypr/hyprland.lua
+          python3 scripts/configure-login.py --check
   package:
     name: Package
-    needs: [validate, foundation, arch]
+    needs: [validate, foundation, arch, desktop]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -28,7 +28,7 @@ def main():
         try:text=path.read_text()
         except UnicodeDecodeError:continue
         assert not secret.search(text),f'Credential pattern in {relative}'
-    python=[R/'install.py',R/'bootstrap.py',* (R/'scripts').glob('*.py'),* (R/'tests').glob('*.py'),* (R/'home/.config/hypr/scripts').glob('*.py')]
+    python=[R/'install.py',R/'bootstrap.py',R/'setup-desktop.py',* (R/'scripts').glob('*.py'),* (R/'tests').glob('*.py'),* (R/'home/.config/hypr/scripts').glob('*.py')]
     for path in python:ast.parse(path.read_text(),filename=str(path))
     shell=[p for p in (R/'home').rglob('*.sh') if not p.is_symlink()]
     for path in shell:subprocess.run(['bash','-n',str(path)],check=True)
