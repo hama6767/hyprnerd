@@ -85,6 +85,10 @@ jobs:
       - name: Install desktop packages from official repositories
         run: |
           python3 setup-desktop.py --print-packages | xargs pacman -S --noconfirm --needed sway dbus lua
+          # Arch grants Sway CAP_SYS_NICE. Docker excludes that capability,
+          # making exec fail with EPERM. Headless pixman needs no capability:
+          # remove it only inside this disposable CI image, without privileged Docker.
+          if [ -n "$(getcap /usr/bin/sway)" ]; then setcap -r /usr/bin/sway; fi
           useradd --create-home --shell /bin/bash desktop-test
           echo 'desktop-test ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/desktop-test
           chmod 440 /etc/sudoers.d/desktop-test
