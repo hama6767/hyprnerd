@@ -179,7 +179,7 @@
     "battery": "Arch CMB1 detected, 92% charging observed, brightness slider present",
     "headless": "Sway/pixman at 1280x800: four panels, visibility, monitor add/remove passed",
     "tooltips": "900 ms delay, below button, empty input region, no focus grab",
-    "login": "SDDM theme preserved; black background installed on both hosts; Arch greeter rendered in isolated test session",
-    "tests": "37 Python tests plus Lua workspace/browser guard and Bash syntax checks passed"
+    "login": "SDDM themes preserved; black background installed on both hosts and both greeters rendered in isolated test sessions",
+    "tests": "41 Python tests plus Lua workspace/browser guard and Bash syntax checks passed"
   }
 }

@@ -45,6 +45,23 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn(str(snapshots[0]),(self.home/'.local/state/hyprnerd/legacy-entry.conf').read_text())
     def test_arch_package_plan_is_full_upgrade(self):
         command=b.package_commands('arch')[0];self.assertIn('-Syu',command);self.assertIn('fcitx5-mozc',command)
+    def test_expired_release_redirect_retries_original_url_and_verifies_hash(self):
+        import hashlib,io,urllib.error
+        data=b'verified release payload';spec={'name':'test.tar.gz','url':'https://github.com/example/project/releases/download/v1/test.tar.gz','sha256':hashlib.sha256(data).hexdigest()}
+        expired=urllib.error.HTTPError(spec['url'],618,'jwt:expired',{},None)
+        with patch.object(b,'R',self.home),patch.object(b.urllib.request,'urlopen',side_effect=[expired,io.BytesIO(data)]) as fetch,patch.object(b.time,'sleep'):
+            result=b.download(spec)
+            self.assertEqual(result.read_bytes(),data)
+            self.assertEqual(fetch.call_count,2)
+            self.assertTrue(fetch.call_args_list[1].args[0].full_url.startswith(spec['url']+'?hyprnerd_retry='))
+            b.download(spec)
+            self.assertEqual(fetch.call_count,2)
+    def test_missing_release_is_not_retried(self):
+        import urllib.error
+        spec={'name':'missing','url':'https://example.test/missing','sha256':'0'*64}
+        with patch.object(b,'R',self.home),patch.object(b.urllib.request,'urlopen',side_effect=urllib.error.HTTPError(spec['url'],404,'missing',{},None)) as fetch:
+            with self.assertRaises(urllib.error.HTTPError):b.download(spec)
+            self.assertEqual(fetch.call_count,1)
     def test_spf_preserves_custom_options_and_sets_editor_and_cd(self):
         p=self.home/'.config/superfile/config.toml';p.parent.mkdir(parents=True)
         p.write_text('theme = "custom"\neditor = "nano"\ncd_on_quit = false\n')

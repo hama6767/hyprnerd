@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Install Hyprnerd's editor, CLI tools and Japanese input on Ubuntu or Arch."""
-import argparse,configparser,datetime,gzip,hashlib,io,json,os,pathlib,platform,re,shlex,shutil,subprocess,tarfile,tempfile,urllib.request
+import argparse,configparser,datetime,gzip,hashlib,io,json,os,pathlib,platform,re,shlex,shutil,subprocess,tarfile,tempfile,time,urllib.error,urllib.request
 R=pathlib.Path(__file__).resolve().parent
 H=pathlib.Path.home()
 PACKAGES={
@@ -51,8 +51,22 @@ def download(spec):
     p=cache/(spec['sha256'][:16]+'-'+spec['name'])
     if not p.exists():
         temporary=p.with_suffix('.download')
-        request=urllib.request.Request(spec['url'],headers={'User-Agent':'hyprnerd-bootstrap'})
-        with urllib.request.urlopen(request,timeout=60) as response,temporary.open('wb') as out:shutil.copyfileobj(response,out)
+        for attempt in range(3):
+            # A cached GitHub release redirect can contain an expired signed URL
+            # (HTTP 618). Retry the original release URL with a fresh cache key.
+            url=spec['url']
+            if attempt:url+=('&' if '?' in url else '?')+'hyprnerd_retry='+str(time.time_ns())
+            request=urllib.request.Request(url,headers={'User-Agent':'hyprnerd-bootstrap','Cache-Control':'no-cache'})
+            try:
+                with urllib.request.urlopen(request,timeout=60) as response,temporary.open('wb') as out:shutil.copyfileobj(response,out)
+                break
+            except urllib.error.HTTPError as error:
+                if error.code not in (408,429,500,502,503,504,618) or attempt==2:raise
+                error.close()
+            except (urllib.error.URLError,TimeoutError,ConnectionError):
+                if attempt==2:raise
+            temporary.unlink(missing_ok=True)
+            time.sleep(attempt+1)
         temporary.replace(p)
     if hashlib.sha256(p.read_bytes()).hexdigest()!=spec['sha256']:raise RuntimeError('Checksum mismatch: '+str(p))
     return p
