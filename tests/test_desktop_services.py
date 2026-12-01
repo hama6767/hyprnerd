@@ -15,10 +15,25 @@ from hyprnerd import (
     hardware,
     power,
     presentation,
+    desktop,
 )
 
 
 class SettingsTests(unittest.TestCase):
+    def test_workspace_icons_are_scoped_to_output(self):
+        """同じ番号のワークスペースでも他画面のアプリアイコンを混ぜない"""
+        a = {"id": 0, "name": "DP-1", "activeWorkspace": {"name": "1"}}
+        b = {"id": 1, "name": "HDMI-A-1", "activeWorkspace": {"name": "hyprnerd-2-HDMI-A-1"}}
+        workspaces = [{"name": "1", "monitor": "DP-1"}, {"name": "hyprnerd-1-HDMI-A-1", "monitor": "HDMI-A-1"}]
+        windows = [{"class": "kitty", "monitor": 0, "workspace": {"name": "1"}}, {"class": "firefox", "monitor": 1, "workspace": {"name": "hyprnerd-1-HDMI-A-1"}}]
+        left, right = desktop.monitor_groups(workspaces, windows, a), desktop.monitor_groups(workspaces, windows, b)
+        self.assertEqual([app["name"] for app in left[0]["apps"]], ["kitty"])
+        self.assertEqual([app["name"] for app in right[0]["apps"]], ["firefox"])
+        self.assertEqual(right[1], {"id": 2, "apps": []})
+        windows[0]["monitor"] = 1
+        self.assertEqual(desktop.monitor_groups(workspaces, windows, a)[0]["apps"], [])
+        self.assertEqual(len(desktop.monitor_groups(workspaces, windows, b)[0]["apps"]), 2)
+
     def test_roundtrip_and_reject_invalid_settings(self):
         """設定の保存・再読込と不正な値の拒否"""
         with tempfile.TemporaryDirectory() as t, patch.object(

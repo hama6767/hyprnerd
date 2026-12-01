@@ -194,7 +194,14 @@
     "launcher": "Ubuntu Super+D uses the native Quickshell application search; X11 Rofi failed to open the existing Xwayland display.",
     "weather": "Live Open-Meteo response and local cache checked on Ubuntu.",
     "ui": "Eight panels, pointer-driven Dock reveal/hide, and output add/remove passed in isolated Sway/pixman on Arch.",
-    "unit_tests": "56 Python tests passed, including update/rollback, conflict protection, SSH setup, weather cache, power policy, presentation state and workset privacy.",
+    "unit_tests": "57 Python tests passed, including update/rollback, conflict protection, SSH setup, weather cache, power policy, presentation state and workset privacy.",
     "limitations": "Physical Wi-Fi switching and Bluetooth pairing were not exercised to avoid disrupting existing connections. Current workset live checks used one connected output; monitor matching/fallback is covered by isolated tests."
+  },
+  "desktop_modes_2026_12_01": {
+    "scrolling": "Three real temporary Kitty windows formed horizontal columns on both Ubuntu and Arch; test windows removed and previous scope/layout/focus restored.",
+    "scope": "Lua model covers independent monitor activation/stepping, placement without changing other outputs, resynchronization, and scrolling/dwindle selection.",
+    "icons": "Per-output aggregation excludes apps on other monitors, preserves empty workspaces, and updates after a window moves.",
+    "cleanup": "Removed the unused 259-line Fedora overview repair script; reused the existing workspace aggregation and controller.",
+    "ci": "Expensive installation jobs are selected by changed paths. Verified binary builds are cached by complete package versions, source hashes and build scripts; completed builds are saved before UI tests."
   }
 }

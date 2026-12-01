@@ -4,6 +4,16 @@ import QtQuick.Controls
 ColumnLayout {
     spacing: 12
     Text { text: "設定"; color: ShellState.foreground; font.pixelSize: 20 }
+    Text { text: "ワークスペース"; color: ShellState.foreground; font.pixelSize: 16 }
+    RowLayout {
+        Pill { text: "全モニター連動"; selected: ShellState.desktop.scope !== "monitor"; onClicked: ShellState.action("workspace-scope", "all") }
+        Pill { text: "モニターごと"; selected: ShellState.desktop.scope === "monitor"; onClicked: ShellState.action("workspace-scope", "monitor") }
+    }
+    RowLayout {
+        Pill { text: "タイル"; selected: ShellState.desktop.layout !== "scrolling"; onClicked: ShellState.action("layout", "dwindle") }
+        Pill { text: "スクロール"; selected: ShellState.desktop.layout === "scrolling"; onClicked: ShellState.action("layout", "scrolling") }
+    }
+    Rectangle { Layout.fillWidth: true; height: 1; color: ShellState.edge }
     RowLayout {
         Pill { text: "標準"; selected: !ShellState.settings.bar.compact; onClicked: ShellState.setting("bar.compact", false) }
         Pill { text: "コンパクト"; selected: ShellState.settings.bar.compact; onClicked: ShellState.setting("bar.compact", true) }

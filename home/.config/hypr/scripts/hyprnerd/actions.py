@@ -26,7 +26,21 @@ def action(name, value=""):
         "keyboard": [str(SCRIPTS / "KeyboardLayout.sh"), "switch"],
     }
     code = None
-    if name in ("desktop", "move"):
+    if name == "workspace-scope" and value in ("all", "monitor"):
+        code = 'HYPRNERD_DESKTOP.set_scope("' + value + '")'
+    elif name == "layout" and value in ("dwindle", "scrolling"):
+        code = 'HYPRNERD_DESKTOP.set_mode("tiling");HYPRNERD_DESKTOP.set_layout("' + value + '")'
+    elif name == "desktop" and isinstance(value, dict):
+        target = value.get("group")
+        output = value.get("output", "")
+        if (
+            type(target) != int
+            or not 0 < target <= 2147483647
+            or not re.fullmatch(r"[A-Za-z0-9_.-]+", output)
+        ):
+            raise ValueError("Invalid workspace or output")
+        code = f'HYPRNERD_DESKTOP.switch({target},"{output}")'
+    elif name in ("desktop", "move"):
         target = int(value)
         if not 0 < target <= 2147483647:
             raise ValueError("Invalid desktop number")

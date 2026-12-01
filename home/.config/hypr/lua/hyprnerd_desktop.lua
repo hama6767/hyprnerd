@@ -14,6 +14,8 @@ return function(api, paths)
   end
   local saved = read(paths.state_dir .. "/window-mode")
   if saved == "floating" or saved == "tiling" then mode = saved end
+  local scope = read(paths.state_dir .. "/workspace-scope") == "monitor" and "monitor" or "all"
+  local layout = read(paths.state_dir .. "/layout-mode") == "scrolling" and "scrolling" or "dwindle"
   primary = read(paths.state_dir .. "/primary-output")
   local function number(ws)
     if not ws or ws.special then return nil end
@@ -49,24 +51,28 @@ return function(api, paths)
     local list=monitors(); if #list == 0 then return end
     local ids=M.groups()
     write(paths.runtime_dir .. "/desktop.json", string.format(
-      '{"mode":%q,"current":%d,"groups":[%s],"monitors":%d}\n', mode,current,table.concat(ids,","),#list))
+      '{"mode":%q,"scope":%q,"layout":%q,"current":%d,"groups":[%s],"monitors":%d}\n', mode,scope,layout,M.current(),table.concat(ids,","),#list))
   end
-  function M.switch(id)
+  function M.switch(id,output)
     id=tonumber(id)
     if not id or id < 1 or id % 1 ~= 0 or id > 2147483647 or M.busy then return end
     local list=monitors(); if #list == 0 then return end
     choose_primary(list)
     M.busy=true; current=id
     local focused=api.get_active_monitor()
+    local target_monitor=focused
+    if output then for _,mon in ipairs(list) do if mon.name==output then target_monitor=mon end end end
     local cursor=api.get_cursor_pos and api.get_cursor_pos()
     local ok,err=pcall(function()
       for _, mon in ipairs(list) do
+        if scope=="all" or mon==target_monitor then
         local target=selector(id,mon)
         local ws=mon.active_workspace
         local actual=ws and (ws.addressable_name or ws.name)
         if actual ~= target and actual ~= target:gsub("^name:","") then
           dispatch(api.dsp.focus({monitor=mon.name}))
           dispatch(api.dsp.focus({workspace=target,on_current_monitor=true}))
+        end
         end
       end
       if focused then dispatch(api.dsp.focus({monitor=focused.name})) end
@@ -75,7 +81,19 @@ return function(api, paths)
     M.busy=false; M.publish()
     if not ok then error(err) end
   end
-  function M.step(delta) M.switch(math.max(1,current+delta)) end
+  function M.step(delta) M.switch(math.max(1,M.current()+delta)) end
+  function M.set_scope(value)
+    if value~="all" and value~="monitor" then return end
+    current=number(api.get_active_workspace()) or current
+    scope=value;write(paths.state_dir.."/workspace-scope",scope)
+    if scope=="all" then M.switch(current) else M.publish() end
+  end
+  function M.set_layout(value)
+    if value~="dwindle" and value~="scrolling" then return end
+    api.config({general={layout=value},scrolling={column_width=0.5,wrap_focus=false,wrap_swapcol=false,follow_focus=2}})
+    layout=value;write(paths.state_dir.."/layout-mode",layout)
+    M.publish()
+  end
   function M.new_workspace()
     local used={};for _,id in ipairs(M.groups()) do used[id]=true end
     local id=1;while used[id] do id=id+1 end;M.switch(id)
@@ -98,6 +116,7 @@ return function(api, paths)
     for _,w in ipairs(api.get_windows()) do if w.address==address or tostring(w.address)==address then win=w end end
     if not mon or not win then return end
     local focused=api.get_active_monitor(); local active=api.get_active_window()
+    local previous_workspace=mon.active_workspace
     local cursor=api.get_cursor_pos and api.get_cursor_pos()
     local target=selector(id,mon); M.busy=true
     local ok,err=pcall(function()
@@ -113,14 +132,14 @@ return function(api, paths)
         dispatch(api.dsp.window.resize({window=win,x=math.floor(ww),y=math.floor(hh)}))
         dispatch(api.dsp.window.move({window=win,x=math.floor((mon.x or 0)+math.max(0,math.min(w-ww,rect[1]*w))),y=math.floor((mon.y or 0)+math.max(0,math.min(h-hh,rect[2]*h)))}))
       end
-      dispatch(api.dsp.focus({workspace=selector(current,mon),on_current_monitor=true}))
+      dispatch(api.dsp.focus({workspace=scope=="monitor" and previous_workspace and previous_workspace.addressable_name or selector(current,mon),on_current_monitor=true}))
       if focused then dispatch(api.dsp.focus({monitor=focused.name})) end
       if active and active.address~=address then dispatch(api.dsp.focus({window=active})) end
       if cursor and api.dsp.cursor then dispatch(api.dsp.cursor.move({x=cursor.x,y=cursor.y})) end
     end)
     M.busy=false; M.publish(); if not ok then error(err) end
   end
-  function M.move_step(delta,follow) M.move(math.max(1,current+delta),follow) end
+  function M.move_step(delta,follow) M.move(math.max(1,M.current()+delta),follow) end
   local function normal(win)
     return win and win.mapped ~= false and win.workspace and not win.workspace.special
       and not win.pinned and (win.fullscreen or 0)==0 and win.class ~= "kitty-dropterm"
@@ -193,8 +212,11 @@ return function(api, paths)
     on("window.close",function(win) if win then M.managed[win.address]=nil end;M.publish() end)
     on("workspace.active",function(ws)
       local id=number(ws)
-      if not M.busy and id then M.switch(id) end
+      if not M.busy and id then
+        if scope=="all" then M.switch(id) else current=id;M.publish() end
+      end
     end)
+    on("monitor.focused",function() if not M.busy then M.publish() end end)
     for _,event in ipairs({"workspace.created","workspace.removed","window.move_to_workspace"}) do
       on(event,function() M.publish() end)
     end
@@ -208,7 +230,7 @@ return function(api, paths)
     -- Defer until the runtime has monitors, including on an ordinary config reload.
     local function initialize()
       if #monitors()==0 then return end
-      M.refresh(); M.set_mode(mode)
+      M.refresh(); M.set_mode(mode);M.set_layout(layout)
     end
     on("hyprland.start",function() later(initialize,250) end)
     -- verify-config has no event loop; creating a timer there crashes Hyprland 0.57.
@@ -217,6 +239,6 @@ return function(api, paths)
   end
   M.group_number=number
   M.mode=function() return mode end
-  M.current=function() return current end
+  M.current=function() return scope=="monitor" and number(api.get_active_workspace()) or current end
   return M
 end

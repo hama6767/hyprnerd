@@ -14,6 +14,7 @@ local function fixture(label)
   end
   a.active_workspace=workspace("1",a);b.active_workspace=workspace("2",b)
   local api={dsp={window={},cursor={}}}
+  api.config=function(config) api.configuration=config end
   api.get_monitors=function() return outputs end
   api.get_active_monitor=function() return active end
   api.get_active_workspace=function() return active.active_workspace end
@@ -98,3 +99,21 @@ assert(placed.size.x>100 and placed.size.x<placement.b.width/placement.b.scale)
 placement.d.place(placed.address,2,placement.a.name,false)
 assert(placed.workspace.name=='2' and not placed.floating and placement.d.current()==1)
 print('PASS: explicit preview placement preserves focus and groups, scales floating geometry and restores tiling')
+
+local independent=fixture('independent')
+independent.d.switch(3)
+independent.d.set_scope('monitor')
+independent.d.switch(8)
+assert(independent.a.active_workspace.name=='8' and independent.b.active_workspace.name=='hyprnerd-3-HDMI-A-1')
+independent.api.dispatch(independent.api.dsp.focus({monitor=independent.b.name}))
+assert(independent.d.current()==3)
+independent.d.step(1)
+assert(independent.b.active_workspace.name=='hyprnerd-4-HDMI-A-1' and independent.a.active_workspace.name=='8')
+local original=independent.add('kitty',false,'hyprnerd-4-HDMI-A-1',independent.b)
+independent.d.place(original.address,9,independent.a.name,false)
+assert(independent.a.active_workspace.name=='8' and independent.b.active_workspace.name=='hyprnerd-4-HDMI-A-1')
+independent.d.set_layout('scrolling');assert(independent.api.configuration.general.layout=='scrolling')
+independent.d.set_layout('dwindle');assert(independent.api.configuration.general.layout=='dwindle')
+independent.d.set_scope('all')
+assert(independent.a.active_workspace.name=='4' and independent.b.active_workspace.name=='hyprnerd-4-HDMI-A-1')
+print('PASS: per-monitor switching, focused-output stepping, independent placement and native scrolling selection')

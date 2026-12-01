@@ -27,7 +27,7 @@ ttf-jetbrains-mono-nerd xsettingsd imagemagick parallel ffmpeg curl git python
 base-devel unzip fzf openssl fcitx5 fcitx5-mozc fcitx5-gtk fcitx5-qt rust meson ninja
 gtk3 gtk-layer-shell scdoc python-gobject python-pillow python-requests libnotify
 btop thunar dolphin tumbler gvfs zsh gsettings-desktop-schemas dconf nwg-displays nwg-look
-qt5-graphicaleffects qt5-quickcontrols2 github-cli cmake clang cli11 cpptrace qt6-shadertools spirv-tools vulkan-headers'''.split()
+qt5-graphicaleffects qt5-quickcontrols2 github-cli openssh cmake clang cli11 cpptrace qt6-shadertools spirv-tools vulkan-headers'''.split()
 
 
 def run(command, **kwargs):
@@ -86,6 +86,8 @@ def main(argv=None):
     parser.add_argument('--apply', action='store_true')
     parser.add_argument('--print-packages', action='store_true', help='Arch package list, for image builds/CI')
     parser.add_argument('--skip-packages', action='store_true', help='Packages already installed by an image builder')
+    parser.add_argument('--build-only', action='store_true', help='Prepare verified desktop binaries without applying the profile')
+    parser.add_argument('--desktop-only', action='store_true', help='Keep existing foundation tools; apply only the desktop')
     parser.add_argument('--enable-login', action='store_true', help='Enable SDDM for the next boot; never switch a running display manager')
     parser.add_argument('--profile', choices=['generic', 'arch-laptop'], default='generic')
     args = parser.parse_args(argv)
@@ -120,7 +122,10 @@ def main(argv=None):
     for name, spec in sources.items():
         install_source(name, spec)
     run(['python3', ROOT / 'scripts/install-quickshell.py', '--ensure'])
-    run(['python3', ROOT / 'bootstrap.py', '--apply', '--skip-packages', '--no-session'])
+    if args.build_only:
+        return
+    if not args.desktop_only:
+        run(['python3', ROOT / 'bootstrap.py', '--apply', '--skip-packages', '--no-session'])
     run(['python3', ROOT / 'install.py', '--apply', '--profile', args.profile, '--no-reload'])
     run(['sudo', 'python3', ROOT / 'scripts/configure-login.py', '--apply'])
     run(['sudo', 'python3', ROOT / 'scripts/configure-power.py', '--apply'])

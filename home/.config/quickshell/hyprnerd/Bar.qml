@@ -13,11 +13,12 @@ PanelWindow {
     screen: modelData
     property var monitor: ShellState.monitor(modelData.name)
     property bool compact: width < 1400 || ShellState.settings.bar.compact
+    property int currentGroup: ShellState.desktop.scope === "monitor" ? (monitor.current || 1) : ShellState.desktop.current
     property date now: new Date()
     property var visibleGroups: {
-        const groups = ShellState.desktop.groups;
+        const groups = ShellState.desktop.scope === "monitor" ? (bar.monitor.groups || []) : ShellState.desktop.groups;
         const count = compact ? 3 : 7;
-        const index = Math.max(0, groups.findIndex(g => g.id === ShellState.desktop.current));
+        const index = Math.max(0, groups.findIndex(g => g.id === bar.currentGroup));
         const start = Math.max(0, Math.min(index - Math.floor(count / 2), groups.length - count));
         return groups.slice(start, start + count);
     }
@@ -60,10 +61,10 @@ PanelWindow {
                     Pill {
                         required property var modelData
                         text: modelData.id + "  " + (modelData.apps.slice(0, bar.compact ? 1 : 3).map(a => a.icon + (a.count > 1 ? "×" + a.count : "")).join(" ") || "·") + (modelData.apps.length > (bar.compact ? 1 : 3) ? " +" : "")
-                        selected: modelData.id === ShellState.desktop.current
+                        selected: modelData.id === bar.currentGroup
                         textColor: selected ? ShellState.background : modelData.apps.length ? ShellState.foreground : ShellState.muted
                         hint: "ワークスペース " + modelData.id
-                        onClicked: mouse => ShellState.action(mouse.button === Qt.RightButton ? "move" : "desktop", modelData.id)
+                        onClicked: mouse => ShellState.action(mouse.button === Qt.RightButton ? "move" : "desktop", mouse.button === Qt.RightButton ? modelData.id : {group: modelData.id, output: bar.screen.name})
                         onScrolled: delta => ShellState.action(delta > 0 ? "previous" : "next")
                     }
                 }

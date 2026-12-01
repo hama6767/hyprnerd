@@ -100,6 +100,7 @@ class VirtualPointer:
 
 
 def main():
+    os.environ["PATH"] = str(Path.home() / ".local/bin") + ":" + os.environ.get("PATH", "")
     qs = shutil.which("qs") or shutil.which("quickshell")
     sway = shutil.which("sway")
     pipewire = shutil.which("pipewire")
@@ -257,7 +258,7 @@ def main():
                     print(output)
                 assert "HYPRNERD_SHELL_READY" in output, output
                 assert not re.search(
-                    r"ERROR|ReferenceError|TypeError|Binding loop|Cannot assign|Unable to assign|is not a type",
+                    r"ERROR|ReferenceError|TypeError|Binding loop|Cannot assign|Unable to assign|is not a type|built against Qt",
                     output,
                     re.I,
                 ), output

@@ -8,6 +8,14 @@ def query(name):
     return json.loads(command(["hyprctl", "-j", name], "{}"))
 
 
+def monitor_groups(workspaces, windows, monitor):
+    return collect(
+        [w for w in workspaces if w.get("monitor") == monitor["name"]],
+        [w for w in windows if w.get("monitor") == monitor["id"]],
+        group_number(monitor.get("activeWorkspace", {})) or 1,
+    )
+
+
 def desktop_status():
     monitors, windows, workspaces = (
         query("monitors"),
@@ -83,6 +91,8 @@ def desktop_status():
         "current": current,
         "groups": groups,
         "mode": read(HOME / ".local/state/hyprnerd/window-mode", "tiling"),
+        "scope": read(STATE / "workspace-scope", "all"),
+        "layout": read(STATE / "layout-mode", "dwindle"),
         "monitors": [
             {
                 "name": m["name"],
@@ -92,6 +102,8 @@ def desktop_status():
                 "height": m["height"] / m.get("scale", 1),
                 "label": monitor_label(i + 1),
                 "focused": m.get("focused", False),
+                "current": group_number(m.get("activeWorkspace", {})) or 1,
+                "groups": monitor_groups(workspaces, windows, m),
                 "title": titles[m["name"]],
                 "showBar": mode == "all"
                 or (mode == "primary" and m["name"] == primary)
