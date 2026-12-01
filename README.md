@@ -28,15 +28,63 @@ Ubuntuの新規Hyprland導入はこのスクリプトの対象外です。Ubuntu
 
 ## Quickshellバー
 
-既存の黒・水色の配色を使う38pxのバーです。Dock、アニメーション、透過率、全モニター連動のワークスペース、モニターA/B/C表示は維持します。色は既存Wallustの生成結果に追従します。
+黒・水色の配色、透過、アニメーション、全モニター連動のワークスペースを維持したQuickshellです。バー・Dock・一覧・設定・OSDを一つのプロセスへ統合しました。
 
-- 時計: カレンダー。歯車: 音量・マイク、明るさ、接続、通知停止、夜間表示、起動維持、黒い壁紙、CPU/RAM/ディスクとメディア操作。
-- ワークスペース横の一覧ボタン: 全番号とアプリのタイトルを表示。タイトルを押すとそのウィンドウへ移動。
-- バッテリーは `BAT0` 等に固定せず自動検出。Archの `CMB1`、複数バッテリー、充電状態と残量に対応し、10%以下の放電時に通知。
-- 説明は0.9秒後にボタンの下へ表示。入力を通し、クリックを遮りません。
-- `Super+Ctrl+B`: クイック操作、`Super+Alt+B`: ワークスペース一覧、`Super+Ctrl+Alt+B`: バーの表示切替。
+- **アプリ検索**: `Super+D`。入力してEnter、上下キーで選択。X11版Rofiに依存しません。
+- **Dock**: 各画面の下端で表示、離れると収納。左クリックで起動／切替、中クリックで新規起動、右クリックでピン留めを切り替えます。
+- **ワークスペース**: `Super+A` または `Super+Alt+B`。ウィンドウのプレビューを別の画面・ワークスペース欄へドラッグして移動できます。
+- **接続**: パネル内でWi-Fiの接続・パスワード入力とBluetoothの登録・PIN確認・接続を操作できます。有線・VPN・802.1Xは既存の接続エディタを開きます。
+- **天気**: 現在の天気と5日予報。初期地点はTallinn、都市は天気パネルから変更できます。Open-Meteoを20分ごとに取得し、オフラインでは最終取得値を表示します。
+- **バッテリー**: `CMB1`を含む機種を自動検出。残量・健全度・充電上限を表示し、電源接続時はbalanced、バッテリー時はpower-saverへ自動切替します。設定画面から無効化・変更できます。
+- **発表モード**: クイック操作の「発表」で、黒い壁紙・通知停止・タイトル／プレビュー非表示をまとめて切り替えます。解除時は元の壁紙と通知状態へ戻します。
+- **音量・明るさ**: キー操作とパネル操作で共通のOSDを表示します。
+- **設定**: バーの高さ・密度・表示項目、Dockのサイズ、画面別の表示を変更できます。設定は `~/.config/hyprnerd/settings.json` に保存します。
 
-`ShellStartup.sh` が起動を一本化し、既存のテーマ／再読込スクリプトからも利用します。新しいバーの起動確認後にWaybarを停止します。以前のWaybar設定は配色生成と起動失敗時の予備として保持します（予備を使うにはWaybarのインストールが必要）。他のQuickshell概要画面は停止しません。
+`Super+Ctrl+B` はクイック操作、`Super+Ctrl+Alt+B` はバーの表示切替です。装飾的な説明文は置かず、必要なボタン名・状態を表示します。短いツールチップは入力を遮りません。
+
+`ShellStartup.sh` が起動を管理します。新しいバーの起動確認後にWaybarを停止します。Waybarの配色ファイルと起動失敗時の予備設定は保持し、旧Dock管理プログラムと重複した概要画面は統合しました。
+
+### 作業セット
+
+アプリ一覧の「作業セット」、または `hyprnerd profiles` を開き、「現在の配置を保存」で登録します。「起動・配置」で既存ウィンドウを再利用し、不足するアプリを起動して、保存したモニターとワークスペースへ移動します。自由配置の位置・サイズも復元します。
+
+モニターは機種・シリアル・接続名で照合し、未接続なら選択中の画面を使います。編集画面でアプリ、モニター、ワークスペース、タイル／自由配置を変更できます。起動元を特定できないアプリは編集画面で指定してください。
+
+保存先は `~/.local/state/hyprnerd/worksets/`。ウィンドウ名・URL・実行中プロセスの引数は保存しません。ブラウザーのタブや端末内の作業内容は各アプリに任せます。削除したセットは同ディレクトリの `trash/` に残します。
+
+### 更新・バックアップ
+
+```bash
+hyprnerd doctor        # 導入状況・Qt互換性を確認
+hyprnerd backup        # 現在の設定と作業セットを保存
+hyprnerd update        # mainのCIを通過したリビジョンだけを適用
+hyprnerd backups       # バックアップ一覧
+hyprnerd rollback      # 直前のバックアップへ復元（ID指定も可）
+hyprnerd repair-shell  # ArchでQt更新後のQuickshellを再ビルド
+```
+
+更新時は壁紙・生成済みの配色・端末固有の設定を保護し、変更対象に手元の編集があれば書込み前に停止します。適用前のバックアップは `~/.local/state/hyprnerd/updates/` に保存し、設定検証またはバー起動に失敗した場合は自動復元します。復元時も更新後の手動編集を上書きしません。公開CIの参照にGitHubトークンは不要です。
+
+ArchのQuickshellはQtのパッチ版が変わった場合も再ビルドが必要です。`setup-desktop.py` と `repair-shell` は固定ハッシュのソースを使い、起動確認後に切り替えます。Ubuntuでは既存のQt／Quickshellバンドルを組として維持します。
+
+### GitHub SSH
+
+```bash
+hyprnerd ssh
+# インストール前なら: python3 scripts/setup-github-ssh.py
+```
+
+各端末でパスフレーズ付きEd25519鍵を作り、公開鍵だけをGitHub CLIで登録します。初回のパスフレーズ入力とGitHub認証後は自動で進みます。既存の鍵・SSH設定を保持し、GitHubの公開ホスト鍵を固定して照合します。秘密鍵やトークンをリポジトリやGitHub Secretsへ保存しません。
+
+秘密鍵は `~/.ssh/id_ed25519_hyprnerd`。SSH agentはユーザーサービスとして起動し、鍵を8時間保持します。再ログインなどで鍵が未読込なら `hyprnerd ssh --activate` で読み込めます。
+
+### 充電上限
+
+対応機種では、次を一度実行すると設定画面から60／80／100%を選べます。変更時はpolkit認証を使用し、専用ヘルパーはバッテリーの上限値だけを変更します。設定値は再起動後も復元されます。非対応機種には操作を表示しません。
+
+```bash
+sudo python3 scripts/configure-power.py --apply
+```
 
 ログイン画面だけを黒にするには次を実行します。SDDMのテーマ、ログイン方式、セッション選択を維持し、変更ファイルを `/var/lib/hyprnerd/login-backups/` に退避します。背景は次回ログイン画面から有効です。
 
@@ -59,7 +107,7 @@ python3 bootstrap.py --apply
 python3 scripts/check-foundation.py
 ```
 
-- **導入対象**: Neovim 0.12.6（LazyVim）, lazygit 0.66.3, LazyDon 0.1.4, Atuin 18.25.1, superfile (`spf`) 1.6.1, tree-sitter, ripgrep, fd, Fcitx5 + Mozc, 日本語フォント
+- **導入対象**: Neovim 0.12.6（LazyVim）, lazygit 0.66.3, LazyDon 0.1.4, Atuin 18.25.1, superfile (`spf`) 1.6.1, tree-sitter, ripgrep, fd, Fcitx5 + Mozc, 日本語フォント、GitHub CLI、OpenSSH
 - バイナリは `~/.local/opt/hyprnerd-tools/` に配置し、`~/.local/bin/` へリンクします（`EDITOR`/`VISUAL` は `nvim`、`spf` 終了時は移動先へ `cd`）。
 - パッケージ導入に `sudo` を使用します（Arch は `pacman -Syu`）。不要な場合は `--skip-packages` を付けてください。
 - その他のオプション: `--skip-plugins`（Neovim プラグイン取得を延期）、`--no-session`（Fcitx5 を自動起動しない）。
@@ -139,9 +187,8 @@ python3 install.py --profile arch-laptop --apply --no-reload --keep-legacy-sessi
 
 ## 依存関係
 
-- **必須**: Hyprland `0.57.x`, Python 3, Kitty（`0.51.1` 検証済）, `nwg-dock-hyprland` `0.4.11`, Quickshell `0.3.2`, Rofi, SwayNotificationCenter, `jq`, `gsettings`, `fontconfig`, `awww`, Kvantum（Qt5/Qt6）
+- **必須**: Hyprland `0.57.x`, Python 3（標準ライブラリ、Bluetooth認証のみPyGObject）, Kitty（`0.51.1` 検証済）, Quickshell `0.3.2`, Rofi, SwayNotificationCenter, `jq`, `gsettings`, `fontconfig`, `awww`, Kvantum（Qt5/Qt6）
   - Ubuntu で `install-qt-plugins.py` を使う場合は Qt5.15 / Qt6.4, QtSvg, KF5WindowSystem, Qt5X11Extras が必要です。
-  - `nwg-dock-hyprland` はパッケージまたは [v0.4.11](https://github.com/nwg-piotr/nwg-dock-hyprland/tree/v0.4.11) からビルドして PATH に配置してください。
 - **任意**: `wallust`, `fastfetch`, `hyprlock`, `grim`, `slurp`, `cliphist` など（全パッケージ一覧: `docs/installed-packages.tsv`）。
 
 ## 構成
@@ -162,7 +209,7 @@ scripts/            導入・検証・CI・パッケージング用スクリプ�
 | 項目 | 値 |
 |---|---|
 | 壁紙 | `wall_anime_4K.png`（ハッシュ一致時は固定配色、変更時は Wallust 生成） |
-| バー・Dock | 上部 Quickshell 38px / 下部自動非表示 Dock 40px |
+| バー・Dock | 上部 Quickshell 38px / 下部Quickshell Dock（サイズ変更可） |
 | 基本色 | 背景 `#191919` / 文字 `#FCF6F3` / 枠 `#72C8C8` / 非アクティブ `#18615F` / バーのアクセント `#72C8C8` |
 | ウィンドウ | 枠 2px / 角丸 10px / gaps in 6px・out 8px / blur 6×2 / shadow 3・power 1 |
 | 透過率 | 共通 `1.0 / 0.9`・Firefox `0.9 / 0.7`・Kitty `0.8 / 0.7`（背景 `0.9`） |
@@ -177,11 +224,14 @@ scripts/            導入・検証・CI・パッケージング用スクリプ�
 
 Ubuntu 24.04 / 26.04とArchで基本道具・LazyVim・Mozcを導入して検証します。ArchのデスクトップCIは通常ユーザーで完全セットアップし、Quickshellのパネル・複数画面・画面増減をヘッドレスWaylandで検証します。
 
+GitHub ActionsのSummaryに、日本語のテスト項目と実際の成功・失敗・未実行を表示します。Ubuntu 24.04／26.04、Archをそれぞれ検証します。
+
 Push / PR ごとに GitHub Actions で構文・ハッシュ・適用／復元テストを実行します。`v*` タグの push で GitHub Release を自動作成します。
 
 ```bash
 python3 scripts/validate.py               # 実環境チェック（docs/validation.json）
-python3 scripts/ci.py                     # CI 検証一式
+python3 scripts/ci.py                     # 構文・資産・Lua統合テスト
+python3 scripts/test-ja.py                # Pythonテストと日本語一覧
 python3 scripts/check-shell.py            # Quickshell / Sway / PipeWireのUIテスト（通常ユーザー）
 python3 -m unittest discover -s tests -v  # ユニットテスト
 python3 scripts/package.py --version 0.2.0

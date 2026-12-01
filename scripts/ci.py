@@ -22,13 +22,14 @@ def main():
     secret=re.compile(r'-----BEGIN (?:OPENSSH|RSA|EC|DSA) PRIVATE KEY-----|(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{50,})')
     for relative in filter(None,tracked):
         path=R/relative
+        if not path.exists() and not path.is_symlink():continue
         assert not any(p in {'.cache','__pycache__','.ssh','.aws'} for p in path.relative_to(R).parts),relative
         if path.is_symlink():continue
         assert path.stat().st_size<50*1024*1024,f'Oversized file: {relative}'
         try:text=path.read_text()
         except UnicodeDecodeError:continue
         assert not secret.search(text),f'Credential pattern in {relative}'
-    python=[R/'install.py',R/'bootstrap.py',R/'setup-desktop.py',* (R/'scripts').glob('*.py'),* (R/'tests').glob('*.py'),* (R/'home/.config/hypr/scripts').glob('*.py')]
+    python=[R/'install.py',R/'bootstrap.py',R/'setup-desktop.py',* (R/'scripts').glob('*.py'),* (R/'tests').glob('*.py'),* (R/'home/.config/hypr/scripts').rglob('*.py')]
     for path in python:ast.parse(path.read_text(),filename=str(path))
     shell=[p for p in (R/'home').rglob('*.sh') if not p.is_symlink()]
     for path in shell:subprocess.run(['bash','-n',str(path)],check=True)

@@ -148,5 +148,10 @@
       "sha256": "4c9204bfa19c73f51176c94c67711f54f3e393301c0809c61ae379054060fa46",
       "directory": "wlogout-1.2.2"
     }
+  },
+  "quickshell_source": {
+    "version": "0.3.2",
+    "url": "https://codeload.github.com/quickshell-mirror/quickshell/tar.gz/refs/tags/v0.3.2",
+    "sha256": "946a27e2a276917a03c1079e5c60971af84ece73088c3661dee455d92eb420f7"
   }
 }

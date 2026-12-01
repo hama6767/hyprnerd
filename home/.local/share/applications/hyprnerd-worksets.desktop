@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Hyprnerd Worksets
+Name[ja]=作業セット
+Comment=Applications and monitor layouts
+Exec=hyprnerd profiles
+Icon=view-grid
+Terminal=false
+Categories=Utility;
+StartupNotify=false

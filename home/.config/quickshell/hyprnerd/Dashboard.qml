@@ -5,12 +5,13 @@ import Quickshell.Services.Mpris
 
 ColumnLayout {
     id: dashboard
+    required property var shell
     spacing: 14
     Text { text: "クイック操作"; color: ShellState.foreground; font.family: ShellState.font; font.pixelSize: 18; font.bold: true }
     RowLayout {
         spacing: 6
-        Pill { text: "󰖩 接続"; hint: ShellState.system.network.name; quiet: false; onClicked: ShellState.action("network") }
-        Pill { text: "󰂯 Bluetooth"; quiet: false; onClicked: ShellState.action("bluetooth") }
+        Pill { text: "󰖩 接続"; hint: ShellState.system.network.name; quiet: false; onClicked: shell.showPanel("connections") }
+        Pill { text: "󰂯 Bluetooth"; quiet: false; onClicked: shell.showPanel("connections") }
         Pill { text: "󰂛 通知"; selected: ShellState.system.dnd || false; hint: "通知を一時停止"; onClicked: ShellState.action("dnd") }
     }
     ControlSlider { Layout.fillWidth: true; label: "󰕾 音量"; value: ShellState.volume; onChanged: amount => { if (ShellState.audio) ShellState.audio.volume = amount / 100; } }
@@ -28,7 +29,7 @@ ColumnLayout {
     RowLayout {
         Pill { text: "󰖔 夜間"; selected: ShellState.system.nightlight || false; hint: "ナイトライト"; onClicked: ShellState.action("nightlight") }
         Pill { text: "󰅶 起動を維持"; selected: ShellState.system.idleInhibited || false; hint: "自動ロック／スリープを一時停止"; onClicked: ShellState.action("idle") }
-        Pill { text: "󰈈 黒い壁紙"; hint: "テーマを変えず壁紙だけ切替"; onClicked: ShellState.action("privacy") }
+        Pill { text: "󰐹 発表"; selected: ShellState.presentation; onClicked: ShellState.action("presentation") }
     }
     Rectangle { Layout.fillWidth: true; height: 1; color: ShellState.edge }
     ColumnLayout {
@@ -58,7 +59,7 @@ ColumnLayout {
     }
     RowLayout {
         Pill { text: "󰍹 配置"; onClicked: ShellState.action("displays") }
-        Pill { text: "󰒓 設定"; onClicked: ShellState.action("settings") }
+        Pill { text: "󰒓 設定"; onClicked: shell.showPanel("settings") }
         Pill { text: "󰌾"; hint: "ロック"; onClicked: ShellState.action("lock") }
         Pill { text: "⏻"; hint: "電源メニュー"; onClicked: ShellState.action("power") }
     }

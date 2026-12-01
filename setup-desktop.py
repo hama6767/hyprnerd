@@ -18,7 +18,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parent
 PACKAGES = '''hyprland quickshell sddm xorg-xwayland xdg-desktop-portal-hyprland
-xdg-desktop-portal-gtk kitty rofi swaync nwg-dock-hyprland awww hyprlock hypridle
+xdg-desktop-portal-gtk kitty rofi swaync awww hyprlock hypridle
 hyprsunset hyprpolkitagent wl-clipboard cliphist grim slurp swappy jq socat inotify-tools
 network-manager-applet networkmanager blueman pavucontrol wireplumber pipewire
 pipewire-pulse brightnessctl playerctl upower power-profiles-daemon xdg-utils polkit
@@ -27,7 +27,7 @@ ttf-jetbrains-mono-nerd xsettingsd imagemagick parallel ffmpeg curl git python
 base-devel unzip fzf openssl fcitx5 fcitx5-mozc fcitx5-gtk fcitx5-qt rust meson ninja
 gtk3 gtk-layer-shell scdoc python-gobject python-pillow python-requests libnotify
 btop thunar dolphin tumbler gvfs zsh gsettings-desktop-schemas dconf nwg-displays nwg-look
-qt5-graphicaleffects qt5-quickcontrols2'''.split()
+qt5-graphicaleffects qt5-quickcontrols2 github-cli cmake clang cli11 cpptrace qt6-shadertools spirv-tools'''.split()
 
 
 def run(command, **kwargs):
@@ -119,9 +119,11 @@ def main(argv=None):
     sources = json.loads((ROOT / 'dependencies.lock.json').read_text())['desktop_sources']
     for name, spec in sources.items():
         install_source(name, spec)
+    run(['python3', ROOT / 'scripts/install-quickshell.py', '--ensure'])
     run(['python3', ROOT / 'bootstrap.py', '--apply', '--skip-packages', '--no-session'])
     run(['python3', ROOT / 'install.py', '--apply', '--profile', args.profile, '--no-reload'])
     run(['sudo', 'python3', ROOT / 'scripts/configure-login.py', '--apply'])
+    run(['sudo', 'python3', ROOT / 'scripts/configure-power.py', '--apply'])
     if args.enable_login:
         run(['sudo', 'systemctl', 'enable', 'sddm.service'])
     print('Desktop installed. Select Hyprland at your next login. No reboot or logout was performed.')

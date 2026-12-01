@@ -5,3 +5,13 @@ CalendarPane 1.0 CalendarPane.qml
 Dashboard 1.0 Dashboard.qml
 ControlSlider 1.0 ControlSlider.qml
 HoverHint 1.0 HoverHint.qml
+Field 1.0 Field.qml
+ConnectionsPane 1.0 ConnectionsPane.qml
+WeatherPane 1.0 WeatherPane.qml
+SettingsPane 1.0 SettingsPane.qml
+ProfilesPane 1.0 ProfilesPane.qml
+Osd 1.0 Osd.qml
+Dock 1.0 Dock.qml
+WindowCard 1.0 WindowCard.qml
+WorkspacesPane 1.0 WorkspacesPane.qml
+AppsPane 1.0 AppsPane.qml

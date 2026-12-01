@@ -48,8 +48,6 @@ local startup_commands = {
   -- "nm-tray",
   "systemctl --user start swaync.service || swaync",
   scriptsDir .. "/PortalHyprland.sh",
-  'env -u QT_PLUGIN_PATH -u QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE=Fusion qs --log-rules "qt.qpa.wayland.textinput.warning=false" -c overview',
-  'env -u QT_PLUGIN_PATH -u QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE=Fusion qs --log-rules "qt.qpa.wayland.textinput.warning=false" -p $HOME/.config/quickshell/qs-hyprview',
   -- Starts hypridle once (preferring the systemd user unit) and removes any
   -- stray duplicate daemons - each of which holds its own logind sleep delay
   -- inhibitor and would otherwise add to the suspend path.

@@ -181,5 +181,20 @@
     "tooltips": "900 ms delay, below button, empty input region, no focus grab",
     "login": "SDDM themes preserved; black background installed on both hosts and both greeters rendered in isolated test sessions",
     "tests": "41 Python tests plus Lua workspace/browser guard and Bash syntax checks passed"
+  },
+  "desktop_services_2026_12_01": {
+    "live_hosts": [
+      "Ubuntu 24.04 / Hyprland 0.57.2 / Qt 6.12.0",
+      "Arch Linux / Hyprland 0.57.2 / Qt 6.12.1"
+    ],
+    "quickshell": "0.3.2; Arch rebuilt against the installed Qt patch version",
+    "worksets": "Both hosts: real isolated terminal placement, floating geometry, capture/restore, relaunch of a missing app, and preservation of the active desktop passed. Test windows removed.",
+    "ssh": "Separate encrypted Ed25519 keys; public keys registered; BatchMode GitHub SSH authentication passed on both hosts. Private keys never copied.",
+    "power": "CMB1 detected on Arch; battery power-saver selected through the active desktop session. Charge limit helper installed; existing threshold preserved.",
+    "launcher": "Ubuntu Super+D uses the native Quickshell application search; X11 Rofi failed to open the existing Xwayland display.",
+    "weather": "Live Open-Meteo response and local cache checked on Ubuntu.",
+    "ui": "Eight panels, pointer-driven Dock reveal/hide, and output add/remove passed in isolated Sway/pixman on Arch.",
+    "unit_tests": "56 Python tests passed, including update/rollback, conflict protection, SSH setup, weather cache, power policy, presentation state and workset privacy.",
+    "limitations": "Physical Wi-Fi switching and Bluetooth pairing were not exercised to avoid disrupting existing connections. Current workset live checks used one connected output; monitor matching/fallback is covered by isolated tests."
   }
 }

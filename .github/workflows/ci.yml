@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 jobs:
   validate:
-    name: Validate / ${{ matrix.os }} / Python ${{ matrix.python }}
+    name: 設定・安全性テスト / ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -30,12 +30,20 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install syntax checker
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends lua5.4 jq
-      - name: Validate configuration and asset integrity
+      - name: 設定構文・ファイル完全性・公開情報の検査
+        id: config
         run: python scripts/ci.py
-      - name: Test installer in isolated homes
-        run: python -m unittest discover -s tests -v
+      - name: 隔離環境でインストール・復元・機能テスト
+        id: tests
+        run: python scripts/test-ja.py
+      - name: 検証項目と結果を日本語で表示
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+          CHECKS_JSON: '{"config": "Python・Bash・Lua構文、資産ハッシュ、秘密情報混入", "tests": "インストール・復元・デスクトップ機能（詳細は上記一覧）"}'
+        run: python3 scripts/ci-summary.py
   foundation:
-    name: Install foundation / ${{ matrix.os }}
+    name: 基本道具の導入 / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -46,14 +54,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install tools, LazyVim and Japanese input
+      - name: 基本道具・LazyVim・日本語入力の自動導入
+        id: install
         run: python3 bootstrap.py --apply --no-session
-      - name: Exercise installed tools and editor
+      - name: 導入したコマンド・Neovimの起動確認
+        id: exercise
         run: python3 scripts/check-foundation.py
-      - name: Check idempotent reapplication
+      - name: 再実行しても設定が壊れないことを確認
+        id: repeat
         run: python3 bootstrap.py --apply --skip-packages --skip-plugins --no-session
+      - name: 検証項目と結果を日本語で表示
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+          CHECKS_JSON: '{"install": "Nvim・LazyVim・lazygit・lazydocker・spf・Atuin・日本語入力", "exercise": "実際に導入したコマンドとNvimの起動", "repeat": "二回目の導入と設定保持"}'
+        run: python3 scripts/ci-summary.py
   arch:
-    name: Install foundation / Arch rolling
+    name: 基本道具の導入 / Arch rolling
     runs-on: ubuntu-26.04
     container: archlinux:base-devel
     timeout-minutes: 20
@@ -63,16 +80,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install tools, LazyVim and Japanese input
+      - name: 基本道具・LazyVim・日本語入力の自動導入
+        id: install
         run: python3 bootstrap.py --apply --no-session
-      - name: Exercise installed tools and editor
+      - name: 導入したコマンド・Neovimの起動確認
+        id: exercise
         run: python3 scripts/check-foundation.py
-      - name: Validate portable configuration
+      - name: Archの設定互換性検査
+        id: config
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           python3 scripts/ci.py
+      - name: 検証項目と結果を日本語で表示
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+          CHECKS_JSON: '{"install": "Archへの基本道具・日本語入力導入", "exercise": "Arch上のツール・Nvim起動", "config": "Arch上の構文と資産完全性"}'
+        run: python3 scripts/ci-summary.py
   desktop:
-    name: Install desktop + Quickshell / Arch rolling
+    name: デスクトップ・Quickshell実機相当テスト / Arch rolling
     runs-on: ubuntu-26.04
     container: archlinux:base-devel
     timeout-minutes: 35
@@ -95,19 +121,27 @@ jobs:
           cp -a "$GITHUB_WORKSPACE" /tmp/hyprnerd-desktop-test
           chown -R desktop-test:desktop-test /tmp/hyprnerd-desktop-test
           install -d -o desktop-test -g desktop-test -m 700 /tmp/hyprnerd-ci-runtime
-      - name: Build verified extras and install a complete desktop as an ordinary user
+      - name: 一般ユーザーでデスクトップ全体を導入
+        id: install
         run: |
           runuser -u desktop-test -- env HOME=/home/desktop-test XDG_RUNTIME_DIR=/tmp/hyprnerd-ci-runtime \
             dbus-run-session -- python3 /tmp/hyprnerd-desktop-test/setup-desktop.py --apply --skip-packages
-      - name: Exercise QML on isolated headless Wayland and validate installed configuration
+      - name: 仮想Wayland上の8画面・Dock・モニター増減・設定を検証
+        id: desktop
         run: |
           runuser -u desktop-test -- env HOME=/home/desktop-test XDG_RUNTIME_DIR=/tmp/hyprnerd-ci-runtime \
             dbus-run-session -- python3 /tmp/hyprnerd-desktop-test/scripts/check-shell.py
           runuser -u desktop-test -- env HOME=/home/desktop-test XDG_RUNTIME_DIR=/tmp/hyprnerd-ci-runtime \
             Hyprland --verify-config -c /home/desktop-test/.config/hypr/hyprland.lua
           python3 scripts/configure-login.py --check
+      - name: 検証項目と結果を日本語で表示
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+          CHECKS_JSON: '{"install": "Hyprland導入・Qt互換性・ログイン背景・充電上限ヘルパー", "desktop": "Quickshellの8パネル・Dock・モニター増減・Hyprland設定・ログイン背景"}'
+        run: python3 scripts/ci-summary.py
   package:
-    name: Package
+    name: 配布物の作成
     needs: [validate, foundation, arch, desktop]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
@@ -133,7 +167,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   release:
-    name: Publish release
+    name: 検証済みリリースの公開
     needs: package
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04

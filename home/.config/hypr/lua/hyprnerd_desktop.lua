@@ -88,6 +88,38 @@ return function(api, paths)
     if follow then M.switch(id) end
     M.publish()
   end
+  -- Place an explicit window without changing the selected global group.
+  function M.place(address,id,output,floating,rect)
+    if M.busy then return end
+    id=tonumber(id); if not id or id<1 or id%1~=0 or id>2147483647 then return end
+    local list=monitors(); choose_primary(list)
+    local mon,win
+    for _,m in ipairs(list) do if m.name==output then mon=m end end
+    for _,w in ipairs(api.get_windows()) do if w.address==address or tostring(w.address)==address then win=w end end
+    if not mon or not win then return end
+    local focused=api.get_active_monitor(); local active=api.get_active_window()
+    local cursor=api.get_cursor_pos and api.get_cursor_pos()
+    local target=selector(id,mon); M.busy=true
+    local ok,err=pcall(function()
+      -- Materialize the destination on its output, including an empty new group.
+      dispatch(api.dsp.focus({monitor=mon.name}))
+      dispatch(api.dsp.focus({workspace=target,on_current_monitor=true}))
+      dispatch(api.dsp.window.move({window=win,workspace=target,follow=false}))
+      if floating~=nil then dispatch(api.dsp.window.float({window=win,action=floating and "on" or "off"})) end
+      if floating and rect then
+        local w,h=(mon.width or 1920)/(mon.scale or 1),(mon.height or 1080)/(mon.scale or 1)
+        if mon.transform==1 or mon.transform==3 or mon.transform==5 or mon.transform==7 then w,h=h,w end
+        local ww=math.max(100,math.min(w,rect[3]*w)); local hh=math.max(80,math.min(h,rect[4]*h))
+        dispatch(api.dsp.window.resize({window=win,x=math.floor(ww),y=math.floor(hh)}))
+        dispatch(api.dsp.window.move({window=win,x=math.floor((mon.x or 0)+math.max(0,math.min(w-ww,rect[1]*w))),y=math.floor((mon.y or 0)+math.max(0,math.min(h-hh,rect[2]*h)))}))
+      end
+      dispatch(api.dsp.focus({workspace=selector(current,mon),on_current_monitor=true}))
+      if focused then dispatch(api.dsp.focus({monitor=focused.name})) end
+      if active and active.address~=address then dispatch(api.dsp.focus({window=active})) end
+      if cursor and api.dsp.cursor then dispatch(api.dsp.cursor.move({x=cursor.x,y=cursor.y})) end
+    end)
+    M.busy=false; M.publish(); if not ok then error(err) end
+  end
   function M.move_step(delta,follow) M.move(math.max(1,current+delta),follow) end
   local function normal(win)
     return win and win.mapped ~= false and win.workspace and not win.workspace.special
