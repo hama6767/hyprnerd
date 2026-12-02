@@ -140,6 +140,39 @@ class WorksetTests(unittest.TestCase):
             )
             self.assertNotIn("shell", launch.call_args.kwargs)
 
+    def test_desktop_launch_drops_bundle_paths_but_preserves_user_environment(self):
+        """アプリ起動時だけ同梱ライブラリ環境を除去し、ROSと通常PATHを保持"""
+        bundle = str(apps.HOME / ".local/share/ml4w-tools/quickshell")
+        inherited = {
+            "SHARUN_DIR": "/opt/quickshell",
+            "CROSS_LIBC_DLOPEN_ROOT": bundle,
+            "PATH": bundle + "/bin:" + str(apps.HOME / ".local/bin") + ":/usr/bin",
+            "XDG_DATA_DIRS": bundle + "/share:/usr/share:/opt/quickshell-other/share",
+            "GCONV_PATH": "/opt/quickshell/lib/gconv",
+            "GSETTINGS_SCHEMA_DIR": bundle + "/share/glib-2.0/schemas:/usr/share/glib-2.0/schemas",
+            "LD_LIBRARY_PATH": "/opt/quickshell/lib:/opt/ros/jazzy/lib",
+            "LD_PRELOAD": "/usr/lib/x86_64-linux-gnu/libGLX.so.0",
+            "WAYLAND_DISPLAY": "wayland-1",
+        }
+        entry = {"exec": "dolphin", "terminal": False}
+        with patch.dict(apps.os.environ, inherited, clear=True), patch.object(
+            apps, "catalog", return_value={"org.kde.dolphin.desktop": entry}
+        ), patch.object(subprocess, "Popen") as launch:
+            apps.launch("org.kde.dolphin.desktop")
+            env = launch.call_args.kwargs["env"]
+            self.assertEqual(env["PATH"], str(apps.HOME / ".local/bin") + ":/usr/bin")
+            self.assertEqual(env["XDG_DATA_DIRS"], "/usr/share:/opt/quickshell-other/share")
+            self.assertEqual(env["GSETTINGS_SCHEMA_DIR"], "/usr/share/glib-2.0/schemas")
+            self.assertEqual(env["LD_LIBRARY_PATH"], "/opt/ros/jazzy/lib")
+            self.assertEqual(env["LD_PRELOAD"], inherited["LD_PRELOAD"])
+            self.assertEqual(env["WAYLAND_DISPLAY"], inherited["WAYLAND_DISPLAY"])
+            for name in ("GCONV_PATH", "SHARUN_DIR", "CROSS_LIBC_DLOPEN_ROOT"):
+                self.assertNotIn(name, env)
+            self.assertEqual(dict(apps.os.environ), inherited)
+        clean = {"PATH": "/usr/bin", "GCONV_PATH": "/opt/custom/gconv", "LD_LIBRARY_PATH": "/opt/ros/jazzy/lib"}
+        with patch.dict(apps.os.environ, clean, clear=True):
+            self.assertEqual(apps.launch_environment(), clean)
+
 
 class WeatherTests(unittest.TestCase):
     def test_offline_cache_keeps_only_matching_city(self):

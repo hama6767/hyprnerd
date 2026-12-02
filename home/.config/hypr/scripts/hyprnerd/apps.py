@@ -66,6 +66,33 @@ def match(app, entries):
     return None
 
 
+def launch_environment():
+    """Keep the shell's bundled loaders out of ordinary desktop applications."""
+    env = os.environ.copy()
+    bundles = {str(HOME / ".local/share/ml4w-tools/quickshell")}
+    sharun = env.get("SHARUN_DIR", "")
+    if os.path.isabs(sharun) and os.path.realpath(sharun) != "/":
+        bundles.add(sharun)
+    bundles = {os.path.realpath(path) for path in bundles}
+
+    def private_path(value):
+        path = os.path.realpath(value) if value else ""
+        return any(path == root or path.startswith(root + "/") for root in bundles)
+
+    for name in ("PATH", "XDG_DATA_DIRS", "GCONV_PATH", "GSETTINGS_SCHEMA_DIR", "LD_LIBRARY_PATH"):
+        if name not in env:
+            continue
+        paths = [path for path in env[name].split(os.pathsep) if not private_path(path)]
+        if paths:
+            env[name] = os.pathsep.join(paths)
+        else:
+            env.pop(name)
+    for name in ("SHARUN_DIR", "CROSS_LIBC_DLOPEN_ROOT"):
+        if private_path(env.get(name, "")):
+            env.pop(name, None)
+    return env
+
+
 def launch(identifier):
     entry = catalog().get(identifier)
     if entry is None:
@@ -93,6 +120,7 @@ def launch(identifier):
         ]
     subprocess.Popen(
         args,
+        env=launch_environment(),
         start_new_session=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
