@@ -446,7 +446,7 @@
   "home/.config/hypr/scripts/fastfetch-wrapper.sh": "591bae0466c45eba81c850db5d833bb890c0dec757af5a04c58d940f68ddc8f9",
   "home/.config/hypr/scripts/hyprnerd/__init__.py": "b94251b2f5ebdcfbe65b0e8415ae89759dc7288c6aed20d5cc563f1df58492ff",
   "home/.config/hypr/scripts/hyprnerd/actions.py": "99e0ab94850811fa292a68b16415c3c34b5d786efd574f4d8b5ef82f1a00e2d4",
-  "home/.config/hypr/scripts/hyprnerd/apps.py": "f8c74f3be7b6e9d9a07ab18603e4f32bb7bd53fb587302bbdc53877ab0ca9d9f",
+  "home/.config/hypr/scripts/hyprnerd/apps.py": "0e15b228ce25c6e92a7f2a85c97268e6cd646c4e456d8c129cbf5413d8959c60",
   "home/.config/hypr/scripts/hyprnerd/bluetooth_agent.py": "2dc9259d1b1462a5334967328d1194bed81c70c242a77e168043699e1f56ab77",
   "home/.config/hypr/scripts/hyprnerd/cli.py": "a80b439ac04e4f1e8bbbddd29a1393cdadeb0559ee1b8e3e02ff195e5b45ae5f",
   "home/.config/hypr/scripts/hyprnerd/common.py": "da6e8fe54a3942e7e86a5bc3de842a044b2c1b5a7fd4fc6858e68da917eedccd",
