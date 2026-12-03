@@ -114,6 +114,7 @@ python3 scripts/check-foundation.py
 - その他のオプション: `--skip-plugins`（Neovim プラグイン取得を延期）、`--no-session`（Fcitx5 を自動起動しない）。
 - 既存の設定・Atuin DB は `~/.local/state/hyprnerd/bootstrap-backups/<日時>/` に退避し、既存の LazyVim 独自設定や Atuin 履歴は維持します。反映にはシェル再起動か `source ~/.config/shell/hyprnerd-tools.sh` が必要です。
 - LazyVim の管理対象プラグインは再導入時も検証済みの固定版へ揃えます。独自の Lua 設定と追加プラグインの固定版は保持し、更新前の `lazy-lock.json` はバックアップします。
+- Tree-sitter の解析器はプラグイン更新後に同期完了まで待機します。同じ版は再ビルドせず、古い版や更新情報が欠けた解析器だけを修復します。
 
 ### 2. デスクトップ設定の適用
 
