@@ -1,12 +1,24 @@
 local M = {}
+local foundation = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":h")
 
 -- Run before init.lua, including Lazy's first-time clone/build phase. Otherwise
 -- background installs can outlive that process and race the parser sync phase.
 function M.prepare()
+  local pins = vim.json.decode(table.concat(vim.fn.readfile(foundation .. "/nvim/lazy-lock.json"), "\n"))
   vim.api.nvim_create_autocmd("User", {
     pattern = "LazyPlugins",
     callback = function()
-      local plugin = require("lazy.core.config").plugins["nvim-treesitter"]
+      local plugins = require("lazy.core.config").plugins
+      -- Initial installs resolve imports in rounds. Lazy rewrites its lock after
+      -- each round, so restore managed pins before each newly resolved checkout.
+      local lock = require("lazy.manage.lock")
+      lock.load()
+      for name, pin in pairs(pins) do
+        if plugins[name] then
+          lock.lock[name] = pin
+        end
+      end
+      local plugin = plugins["nvim-treesitter"]
       if plugin then
         plugin.build = false
         plugin.config = function(_, config)

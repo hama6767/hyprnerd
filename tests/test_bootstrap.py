@@ -27,6 +27,8 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(json.loads(lock.read_text()),dict(pins,**{'user-plugin':old['user-plugin']}))
         self.assertEqual((self.backup.root/'files/.config/nvim/lazy-lock.json').read_text(),original)
         self.assertEqual((d/'lua/config/lazy.lua').read_text(),config);self.assertEqual((d/'lua/plugins/custom.lua').read_text(),custom)
+        # Lazy may normalize branch metadata; the commit determines the version.
+        current=json.loads(lock.read_text());current['nvim-treesitter']['branch']='legacy-branch-name';lock.write_text(json.dumps(current))
         before=lock.stat().st_mtime_ns;again=b.Backup();b.configure_nvim(again)
         self.assertIsNone(again.root);self.assertEqual(lock.stat().st_mtime_ns,before)
     def test_existing_zsh_setup_gets_atuin_without_losing_plugins(self):

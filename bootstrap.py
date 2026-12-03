@@ -139,8 +139,9 @@ def configure_nvim(backup):
     p=dest/'lazy-lock.json';current=json.loads(p.read_text());pins=json.loads((source/'lazy-lock.json').read_text())
     # LazyVim and its managed plugins must move together; retain user additions.
     if not isinstance(current,dict):raise ValueError('Neovim lazy-lock.json must contain an object')
-    if any(current.get(name)!=pin for name,pin in pins.items()):
-        current.update(pins)
+    changed={name:pin for name,pin in pins.items() if current.get(name,{}).get('commit')!=pin['commit']}
+    if changed:
+        current.update(changed)
         backup.write(p,(json.dumps(current,indent=2,sort_keys=True)+'\n').encode())
     p=dest/'lua/config/options.lua';text=p.read_text() if p.exists() else ''
     start='-- BEGIN HYPRNERD OPTIONS';end='-- END HYPRNERD OPTIONS'
