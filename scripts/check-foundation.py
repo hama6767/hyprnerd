@@ -5,6 +5,11 @@ H=pathlib.Path.home()
 def call(*args):return subprocess.check_output(args,text=True,stderr=subprocess.STDOUT).strip()
 for executable,flag in [('nvim','--version'),('lazygit','--version'),('atuin','--version'),('lazydon','--help'),('tree-sitter','--version'),('rg','--version'),('fd','--version'),('spf','--version')]:
     out=call(str(H/'.local/bin'/executable),flag);assert out;print('PASS',executable,out.splitlines()[0])
+pins=json.loads((pathlib.Path(__file__).resolve().parents[1]/'foundation/nvim/lazy-lock.json').read_text())
+installed=json.loads((H/'.config/nvim/lazy-lock.json').read_text())
+mismatches=[name for name,pin in pins.items() if installed.get(name)!=pin]
+assert not mismatches,'LazyVim plugin pins differ; run bootstrap.py --apply: '+', '.join(mismatches)
+print('PASS LazyVim managed plugin pins')
 with tempfile.TemporaryDirectory(prefix='hyprnerd-check-') as temporary:
     marker=pathlib.Path(temporary)/'editor.json'
     lua='vim.fn.writefile({vim.json.encode({number=vim.o.number,relative=vim.o.relativenumber,lazyvim=package.loaded["lazyvim"]~=nil})},'+json.dumps(str(marker))+')'

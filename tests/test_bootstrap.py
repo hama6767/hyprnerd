@@ -1,4 +1,4 @@
-import importlib.util,pathlib,tempfile,unittest
+import importlib.util,json,pathlib,tempfile,unittest
 from unittest.mock import patch
 SPEC=importlib.util.spec_from_file_location('bootstrap',pathlib.Path(__file__).resolve().parents[1]/'bootstrap.py')
 b=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(b)
@@ -15,6 +15,20 @@ class BootstrapTests(unittest.TestCase):
         d=self.home/'.config/nvim';(d/'lua/config').mkdir(parents=True);(d/'lua/config/lazy.lua').write_text('-- LazyVim/LazyVim\n-- custom configuration\n');(d/'lua/config/options.lua').write_text('vim.opt.tabstop = 8\n')
         b.configure_nvim(self.backup);first=(d/'lua/config/options.lua').read_text();b.configure_nvim(self.backup)
         self.assertEqual(first,(d/'lua/config/options.lua').read_text());self.assertIn('tabstop = 8',first);self.assertIn('relativenumber = true',first);self.assertIn('custom configuration',(d/'lua/config/lazy.lua').read_text())
+    def test_existing_lazyvim_pins_are_updated_without_losing_user_plugins(self):
+        """既存LazyVimの管理対象だけ固定版へ更新し、追加プラグイン・独自設定・再適用時の無変更を保持"""
+        d=self.home/'.config/nvim';(d/'lua/config').mkdir(parents=True)
+        config='-- LazyVim/LazyVim\n-- custom configuration\n';(d/'lua/config/lazy.lua').write_text(config)
+        (d/'lua/plugins').mkdir();custom='return {{ "example/user-plugin" }}\n';(d/'lua/plugins/custom.lua').write_text(custom)
+        pins=json.loads((b.R/'foundation/nvim/lazy-lock.json').read_text());old=dict(pins)
+        old['nvim-treesitter']={'branch':'master','commit':'old-treesitter'};old.pop('mason-lspconfig.nvim')
+        old['user-plugin']={'branch':'main','commit':'user-pin'};lock=d/'lazy-lock.json';original=json.dumps(old);lock.write_text(original)
+        b.configure_nvim(self.backup)
+        self.assertEqual(json.loads(lock.read_text()),dict(pins,**{'user-plugin':old['user-plugin']}))
+        self.assertEqual((self.backup.root/'files/.config/nvim/lazy-lock.json').read_text(),original)
+        self.assertEqual((d/'lua/config/lazy.lua').read_text(),config);self.assertEqual((d/'lua/plugins/custom.lua').read_text(),custom)
+        before=lock.stat().st_mtime_ns;again=b.Backup();b.configure_nvim(again)
+        self.assertIsNone(again.root);self.assertEqual(lock.stat().st_mtime_ns,before)
     def test_existing_zsh_setup_gets_atuin_without_losing_plugins(self):
         p=self.home/'.zshrc';p.write_text('source $ZSH/oh-my-zsh.sh\nfastfetch\neval "$(atuin init zsh)"\n')
         b.configure_shell(self.backup);first=p.read_text();b.configure_shell(self.backup)
