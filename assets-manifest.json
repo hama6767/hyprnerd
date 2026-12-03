@@ -426,7 +426,7 @@
   "home/.config/hypr/scripts/WallpaperCmd.sh": "c3ccbf2202d33ebdf8f6861de384ba98b0a111d9ec7e479afd8aedc07187815b",
   "home/.config/hypr/scripts/WallpaperDaemon.sh": "2b142f624f7e7f75041e3f4f1334d1caa5aa1b60e5fa3dca9bc7032d7bca8e10",
   "home/.config/hypr/scripts/WallpaperEffects.sh": "a5a3dd2449b52333fcef464df8e6a90ea3f09ec81f43e9ee7145402cd166ce02",
-  "home/.config/hypr/scripts/WallpaperPrivacy.py": "b17be93c5fdd8fd1721e5c050026d4e7c5b2962f982492451900cb9bd50c8995",
+  "home/.config/hypr/scripts/WallpaperPrivacy.py": "f5bcd77b98670398ff555d1b72d2d147778c4968f4c6d71b629a9f336921df8d",
   "home/.config/hypr/scripts/WallpaperRandom.sh": "65963f0ed13b4e8cf0eb795f9ea2abc5778546948d2a0ad4db918ccd39822119",
   "home/.config/hypr/scripts/WallpaperSelect.sh": "4863a8b67ee763957b36d4db9aec0d34efb14420a259a1612bac6ec73fc647e9",
   "home/.config/hypr/scripts/WallustConfig.sh": "27d4e774d6188a764ebb699a8918c0663a8797f4306fd101bbfdef4b99b6f611",

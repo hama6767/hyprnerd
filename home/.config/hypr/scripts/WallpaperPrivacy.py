@@ -37,8 +37,9 @@ def toggle(root, binary, run=subprocess.run):
     with (root / 'wallpaper-privacy.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         live = parse_query(run([binary, 'query'], check=True, text=True, capture_output=True).stdout)
-        if state.exists():
-            saved = json.loads(state.read_text())
+        saved = json.loads(state.read_text()) if state.exists() else {}
+        black = {'kind': 'color', 'value': '000000'}
+        if saved and all(item == black for item in live.values()):
             fallback = next(iter(saved.values()))
             for output in live:
                 item = saved.get(output, fallback)
@@ -48,6 +49,9 @@ def toggle(root, binary, run=subprocess.run):
                     run([binary, 'clear', '--outputs', output, item['value']], check=True)
             state.unlink()
             return False
+        # A new selection made while hidden becomes the next restore target;
+        # monitors still black retain their previously displayed image.
+        live = {output: saved.get(output, item) if item == black else item for output, item in live.items()}
         temporary = state.with_suffix('.tmp')
         temporary.write_text(json.dumps(live))
         temporary.replace(state)

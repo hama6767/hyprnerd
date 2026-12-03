@@ -25,13 +25,17 @@ class WallpaperTests(unittest.TestCase):
             root=pathlib.Path(temp);calls=[]
             query=': eDP-1: 1920x1080, scale: 1, currently displaying: image: /tmp/my image.png\n: DP-2: 1920x1200, scale: 1, currently displaying: color: 123abc\n'
             def run(args,**kwargs):
+                nonlocal query
                 calls.append(args)
+                if args == ['awww','clear','000000']:
+                    query=': eDP-1: 1920x1080, scale: 1, currently displaying: color: 000000\n: DP-2: 1920x1200, scale: 1, currently displaying: color: 000000\n'
                 return types.SimpleNamespace(stdout=query)
             self.assertTrue(privacy.toggle(root,'awww',run))
             self.assertEqual(calls[-1],['awww','clear','000000'])
             self.assertFalse(privacy.toggle(root,'awww',run))
             self.assertIn(['awww','img','--outputs','eDP-1','--transition-type','none','/tmp/my image.png'],calls)
             self.assertIn(['awww','clear','--outputs','DP-2','123abc'],calls)
+            query=': eDP-1: 1920x1080, scale: 1, currently displaying: image: /tmp/another image.png\n'
             privacy.toggle(root,'awww',run)
             def broken(args,**kwargs):
                 if args[1]=='img':raise subprocess.CalledProcessError(1,args)
@@ -39,6 +43,20 @@ class WallpaperTests(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError):privacy.toggle(root,'awww',broken)
             self.assertTrue((root/'wallpaper-privacy.json').exists())
             self.assertTrue(all(c[0]=='awww' for c in calls))
+
+    def test_new_selection_replaces_stale_restore_but_keeps_hidden_monitor(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=pathlib.Path(temp)
+            state=root/'wallpaper-privacy.json'
+            state.write_text(json.dumps({'eDP-1':{'kind':'image','value':'/wall/old.png'},'DP-2':{'kind':'image','value':'/wall/DP.png'}}))
+            query=': eDP-1: 1920x1080, scale: 1, currently displaying: image: /wall/new image.png\n: DP-2: 1920x1200, scale: 1, currently displaying: color: 000000\n'
+            calls=[]
+            def run(args,**kwargs):
+                calls.append(args)
+                return types.SimpleNamespace(stdout=query)
+            self.assertTrue(privacy.toggle(root,'awww',run))
+            self.assertEqual(json.loads(state.read_text()),{'eDP-1':{'kind':'image','value':'/wall/new image.png'},'DP-2':{'kind':'image','value':'/wall/DP.png'}})
+            self.assertEqual(calls[-1],['awww','clear','000000'])
 
 class DisplayImportTests(unittest.TestCase):
     def setUp(self):

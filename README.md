@@ -175,7 +175,7 @@ python3 install.py --profile arch-laptop --apply --no-reload --keep-legacy-sessi
 | モニター配置の編集 | `Super+Alt+D` / `nwg-displays` |
 | 日本語入力切替 | `Ctrl+Space` |
 | Dock の有効／無効切替 | `Ctrl+Alt+D`（画面下端中央で自動表示） |
-| 壁紙を一時的に黒くする／戻す | `Super+Shift+M` |
+| 現在の壁紙と黒背景を切替（画面別に保持、選び直した壁紙も反映） | `Super+Shift+M` |
 | ウィンドウを閉じる | `Super+Q` |
 | クイック操作 / 全ワークスペース・アプリ一覧 | `Super+Ctrl+B` / `Super+Alt+B` |
 | バーの表示切替 | `Super+Ctrl+Alt+B` |
