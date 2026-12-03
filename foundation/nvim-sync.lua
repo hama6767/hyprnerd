@@ -1,14 +1,28 @@
--- Run after Lazy restore, before VimEnter can start background parser installs.
-local ok, err = xpcall(function()
+local M = {}
+
+-- Run before init.lua, including Lazy's first-time clone/build phase. Otherwise
+-- background installs can outlive that process and race the parser sync phase.
+function M.prepare()
+  vim.api.nvim_create_autocmd("User", {
+    pattern = "LazyPlugins",
+    callback = function()
+      local plugin = require("lazy.core.config").plugins["nvim-treesitter"]
+      if plugin then
+        plugin.build = false
+        plugin.config = function(_, config)
+          require("nvim-treesitter").setup(config)
+        end
+      end
+    end,
+  })
+end
+
+local function sync()
   local plugin = require("lazy.core.config").plugins["nvim-treesitter"]
   if not plugin then
     return -- Respect an explicitly disabled plugin.
   end
   local opts = require("lazy.core.plugin").values(plugin, "opts", false)
-  -- Keep resolved user options, but own installation in this process only.
-  plugin.config = function(_, config)
-    require("nvim-treesitter").setup(config)
-  end
   require("lazy").load({ plugins = { "nvim-treesitter" } })
   local ts = require("nvim-treesitter")
   local config = require("nvim-treesitter.config")
@@ -32,8 +46,14 @@ local ok, err = xpcall(function()
   if #managed > 0 then
     assert(ts.update(managed, { summary = true }):wait(300000), "Parser update failed")
   end
-end, debug.traceback)
-if not ok then
-  vim.api.nvim_err_writeln(err)
-  vim.cmd("cquit 1")
 end
+
+function M.sync()
+  local ok, err = xpcall(sync, debug.traceback)
+  if not ok then
+    vim.api.nvim_err_writeln(err)
+    vim.cmd("cquit 1")
+  end
+end
+
+return M

@@ -176,10 +176,11 @@ def configure_input(backup):
     p=H/'.config/autostart/org.fcitx.Fcitx5.desktop'
     backup.write(p,b'[Desktop Entry]\nType=Application\nName=Fcitx 5\nExec=fcitx5 -d\nTryExec=fcitx5\nX-GNOME-Autostart-enabled=true\n')
 def sync_plugins():
-    run([str(H/'.local/bin/nvim'),'--headless','+Lazy! restore','+qa'],timeout=600)
+    script='dofile('+json.dumps(str(R/'foundation/nvim-sync.lua'))+')'
+    command=[str(H/'.local/bin/nvim'),'--headless','--cmd','lua '+script+'.prepare()']
+    run(command+['+Lazy! restore','+qa'],timeout=600)
     # Use the restored plugin code in a fresh process, and finish parser jobs before exit.
-    script='lua dofile('+json.dumps(str(R/'foundation/nvim-sync.lua'))+')'
-    run([str(H/'.local/bin/nvim'),'--headless','-c',script,'+qa'],timeout=960)
+    run(command+['-c','lua '+script+'.sync()','+qa'],timeout=960)
 def activate_input():
     if not os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'):return
     # New settings also apply to the legacy Arch session without loading Lua there.
