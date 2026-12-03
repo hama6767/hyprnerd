@@ -45,6 +45,7 @@ class WallpaperTests(unittest.TestCase):
             self.assertTrue(all(c[0]=='awww' for c in calls))
 
     def test_new_selection_replaces_stale_restore_but_keeps_hidden_monitor(self):
+        """黒表示中に選び直した壁紙を保存し、他画面の復元先を保持"""
         with tempfile.TemporaryDirectory() as temp:
             root=pathlib.Path(temp)
             state=root/'wallpaper-privacy.json'
